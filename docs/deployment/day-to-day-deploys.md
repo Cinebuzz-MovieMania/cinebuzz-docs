@@ -53,9 +53,25 @@ sequenceDiagram
 
 ### Run it
 
+**Mac (SSH must work):**
+
 ```bash
 ./cinebuzz-infra/scripts/deploy-frontend-ec2.sh
 ```
+
+**EC2 Instance Connect (when office blocks SSH on port 22):**
+
+```bash
+cd ~/cinebuzz-frontend
+git pull origin main
+export VITE_API_BASE=http://54.173.215.201/cinebuzz
+npm ci && npm run build
+sudo rm -rf /var/www/cinebuzz-frontend/*
+sudo cp -r dist/* /var/www/cinebuzz-frontend/
+sudo chown -R www-data:www-data /var/www/cinebuzz-frontend
+```
+
+Full steps: [cinebuzz-infra frontend-redeploy.md](https://github.com/Cinebuzz-MovieMania/cinebuzz-infra/blob/main/docs/frontend-redeploy.md).
 
 End of script prints `Done.` and reminds you to hard-refresh.
 
@@ -107,7 +123,7 @@ So restart = stop the JVM, start a new one with the new `app.jar`, with environm
 | React components, CSS, routing | `deploy-frontend-ec2.sh` |
 | Java code, controllers, services, entities | `deploy-backend-ec2.sh` |
 | Both | Both — order doesn't matter |
-| Nginx config (`cinebuzz-infra/nginx/cinebuzz.conf`) | Manual: copy file to server, `nginx -t`, reload. Not a code deploy. |
+| Nginx config (`cinebuzz-infra/nginx/cinebuzz.conf`) | `./cinebuzz-infra/scripts/sync-nginx-ec2.sh` (or manual copy + `nginx -t` + reload on EC2 via Instance Connect if SSH times out). |
 | systemd unit, env file, server packages | Manual on server. See [First-time setup](first-time-setup.md). |
 
 ## Verifying after a deploy
@@ -138,6 +154,7 @@ See the [Runbook](../operations/runbook.md). The most common gotchas:
 
 - **`Permission denied (publickey)`** → wrong `DEPLOY_USER` (e.g. `ec2-user` for Amazon Linux instead of `ubuntu`).
 - **SSH step hangs** → `sudo` is asking for a password on the server. Add the `NOPASSWD` rule (see [First-time setup](first-time-setup.md)).
+- **SSH / scp timeout from office** → use EC2 Instance Connect to apply nginx/env changes, or deploy from a network that allows port 22. See [RDS & DBeaver](rds-and-dbeaver.md) for DB access without SSH.
 - **Frontend deploys but old UI shows** → browser cache. Hard refresh.
 - **Backend service won't start** → check `journalctl -u cinebuzz -n 200` for the cause.
 

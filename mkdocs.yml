@@ -80,6 +80,7 @@ nav:
   - Deployment:
       - EC2 architecture: deployment/ec2-architecture.md
       - First-time setup: deployment/first-time-setup.md
+      - RDS & DBeaver: deployment/rds-and-dbeaver.md
       - Day-to-day deploys: deployment/day-to-day-deploys.md
       - Rollback: deployment/rollback.md
   - Operations:

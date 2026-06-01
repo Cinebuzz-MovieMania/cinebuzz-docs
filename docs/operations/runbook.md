@@ -40,7 +40,7 @@ sudo journalctl -u cinebuzz -n 200 --no-pager
 
 | What you see in the log | Meaning | Fix |
 |--------------------------|---------|-----|
-| `Unknown database 'cinebuzz'` | RDS schema doesn't exist | `CREATE DATABASE cinebuzz CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;` |
+| `Unknown database 'cinebuzz'` / `cinebuzz-db` | Wrong JDBC path or invalid RDS `--db-name` | Use database **`cinebuzzdb`** (alphanumeric). See [RDS & DBeaver](../deployment/rds-and-dbeaver.md). |
 | `Communications link failure` to MySQL | Network / SG / RDS down | Check RDS status; check EC2 SG can reach RDS port. |
 | `Illegal base64 character '\n'` for JWT | `JWT_SECRET` has a newline | Edit `/etc/cinebuzz.env`, put on one line, restart. |
 | `Failed to create connection pool` | Wrong `SPRING_DATASOURCE_*` | Fix env, restart. |
@@ -206,6 +206,8 @@ Use RDS Performance Insights. Common culprits:
 ## Cloudflare R2
 
 ### Symptom: Movie poster upload fails
+
+**Browser shows 413 Request Entity Too Large** — Nginx default body limit is 1 MB. Add `client_max_body_size 10M;` under `location /cinebuzz/` in `/etc/nginx/sites-available/cinebuzz` (see `cinebuzz-infra/nginx/cinebuzz.conf`), then `sudo nginx -t && sudo systemctl reload nginx`. Spring allows up to 5 MB.
 
 ```bash
 sudo journalctl -u cinebuzz | grep -i "r2\|s3"
